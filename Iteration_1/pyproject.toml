@@ -1,0 +1,13 @@
+[project]
+name = "travelbud"
+version = "0.1.0"
+description = "A travel assistant that looks up hotel listings and current flights with governance tracking"
+requires-python = ">=3.11"
+
+dependencies = [
+    "anthropic>=0.40.0",
+    "psycopg2-binary>=2.9.9",
+    "psutil>=6.0.0",
+    "python-dotenv>=1.0.0",
+    "huggingface_hub>=0.26.0",
+]

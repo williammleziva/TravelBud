@@ -1,0 +1,128 @@
+"""The governance wrapper. Every model call and every tool call in this
+agent passes through call_with_governance before anything else happens.
+
+This file is deliberately written and tested before agent/loop.py exists,
+so it's structurally impossible to add a call later that skips logging.
+See the design doc's governance section for why this ordering matters.
+
+This file does not change across iterations 1-3. It gets a new caller in
+iteration 4 (the MCP server also logs through it) but its own logic is
+untouched; that stability is itself worth pointing out to students.
+"""
+import os
+import time
+import csv
+import psutil
+from datetime import datetime, timezone
+from pathlib import Path
+
+import psycopg2
+
+
+USE_DB = os.environ.get("USE_DB", "False").lower() == "true"
+DB_URL = os.environ.get("DB_URL", "dbname=travelbud_db")
+DB_LOG_DIR = Path("db")
+
+# $ per token, set from your model provider's published pricing. These are
+# placeholders, update them to match whatever model you actually call.
+COST_PER_INPUT_TOKEN = float(os.environ.get("COST_PER_INPUT_TOKEN", "0.000003"))
+COST_PER_OUTPUT_TOKEN = float(os.environ.get("COST_PER_OUTPUT_TOKEN", "0.000015"))
+
+
+def _process_rss_mb() -> float:
+    return psutil.Process(os.getpid()).memory_info().rss / (1024 * 1024)
+
+
+def _write_telemetry_row(conn, **row):
+    if USE_DB:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT INTO telemetry
+                (run_id, q_id, step_number, call_type, tool_name,
+                 started_at, finished_at, latency_ms, tokens_in, tokens_out,
+                 estimated_cost_usd, rss_mb, outcome, error_type)
+            VALUES
+                (%(run_id)s, %(q_id)s, %(step_number)s, %(call_type)s, %(tool_name)s,
+                 %(started_at)s, %(finished_at)s, %(latency_ms)s, %(tokens_in)s, %(tokens_out)s,
+                 %(estimated_cost_usd)s, %(rss_mb)s, %(outcome)s, %(error_type)s)
+            """,
+            row,
+        )
+        conn.commit()
+        cur.close()
+    else:
+        DB_LOG_DIR.mkdir(exist_ok=True)
+        log_file = DB_LOG_DIR / "telemetry.csv"
+        fieldnames = [
+            "run_id", "q_id", "step_number", "call_type", "tool_name",
+            "started_at", "finished_at", "latency_ms", "tokens_in", "tokens_out",
+            "estimated_cost_usd", "rss_mb", "outcome", "error_type"
+        ]
+        file_exists = log_file.exists()
+        with open(log_file, "a", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            if not file_exists:
+                writer.writeheader()
+            writer.writerow(row)
+
+
+def call_with_governance(fn, *, call_type, tool_name, run_id, q_id, step_number, conn=None):
+    """Run fn() and log exactly one telemetry row, success or error either way.
+
+    fn must return either:
+      - a plain value (for tool calls), or
+      - an object with .usage.input_tokens / .usage.output_tokens (for model
+        calls, matching the Anthropic/OpenAI SDK response shape).
+
+    Returns whatever fn() returned. Raises whatever fn() raised, after
+    logging the error row, so callers still see the failure.
+    """
+    own_conn = conn is None and USE_DB
+    if own_conn:
+        conn = psycopg2.connect(DB_URL)
+
+    started_at = datetime.now(timezone.utc)
+    start_perf = time.perf_counter()
+    tokens_in = tokens_out = None
+    outcome = "success"
+    error_type = None
+    result = None
+
+    try:
+        result = fn()
+        usage = getattr(result, "usage", None)
+        if usage is not None:
+            tokens_in = getattr(usage, "input_tokens", None)
+            tokens_out = getattr(usage, "output_tokens", None)
+        return result
+    except Exception as exc:
+        outcome = "error"
+        error_type = type(exc).__name__
+        raise
+    finally:
+        finished_at = datetime.now(timezone.utc)
+        latency_ms = (time.perf_counter() - start_perf) * 1000
+        estimated_cost = None
+        if tokens_in is not None and tokens_out is not None:
+            estimated_cost = tokens_in * COST_PER_INPUT_TOKEN + tokens_out * COST_PER_OUTPUT_TOKEN
+
+        _write_telemetry_row(
+            conn,
+            run_id=run_id,
+            q_id=q_id,
+            step_number=step_number,
+            call_type=call_type,
+            tool_name=tool_name,
+            started_at=started_at,
+            finished_at=finished_at,
+            latency_ms=latency_ms,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            estimated_cost_usd=estimated_cost,
+            rss_mb=_process_rss_mb(),
+            outcome=outcome,
+            error_type=error_type,
+        )
+        if own_conn:
+            conn.close()
