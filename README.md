@@ -1,6 +1,6 @@
 # TravelBud
 
-TravelBud is a travel assistant that looks up hotel listings and current flights,
+TravelBud is a travel assistant that looks up hotel listings and flights,
 with model and tool-call telemetry.
 
 ## Setup
@@ -15,16 +15,14 @@ Copy-Item .env.example .env
 
 In `.env`, configure `MODEL_MODE` and the credentials and model for your
 selected provider (`ANTHROPIC_API_KEY` and `FINAL_PROJECT_MODEL` for `quality`,
-or `HUGGINGFACEHUB_API_TOKEN` and `HF_MODEL` for `cheap`). Set
-`AVIATIONSTACK_API_KEY` for flight searches. Aviationstack HTTPS access
-requires a compatible subscription.
+or `HUGGINGFACEHUB_API_TOKEN` and `HF_MODEL` for `cheap`).
 
 ## Usage
 
 ```powershell
 uv run python main.py "Find hotels in Minneapolis, Minnesota"
 uv run python main.py "Find hotels near my current location"
-uv run python main.py "Find current flights from MSP to JFK"
+uv run python main.py "Find flights from MSP to JFK on 2027-06-15"
 ```
 
 - `get_current_location()` estimates the city from the public IP of the
@@ -38,9 +36,12 @@ uv run python main.py "Find current flights from MSP to JFK"
   listings. Results are a limited selection, not a complete list or a
   guaranteed city-boundary search; check each address. Prices and availability
   are not included. Include a state or country to disambiguate a city.
-- `get_flights(airport1, airport2)` uses departure and arrival three-letter
-  IATA codes to retrieve current Aviationstack flights. It does not search
-  future dates, fares, or booking availability.
+- `get_flights(airport1, airport2, departure_date)` searches Google Flights
+  via [fast-flights](https://github.com/AWeirdDev/flights) for one-way economy
+  flights for one adult. Supply three-letter IATA airport codes and a departure
+  date in `YYYY-MM-DD` format. Prices are requested in USD and may be absent;
+  fares and availability can change. This unofficial scraper can stop working
+  if Google changes its site.
 
 Hotel data is from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 The public [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/)
@@ -56,8 +57,4 @@ only within one process, so operators must enforce the application-wide limit.
 directory. Set `USE_DB=True` and `DB_URL` to use PostgreSQL after applying
 `db/schema.sql`. Configure the token cost settings for your model provider.
 
-Run the focused tests with:
 
-```powershell
-uv run python -m unittest discover -s tests
-```
