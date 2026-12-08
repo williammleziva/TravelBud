@@ -9,14 +9,16 @@ import uuid
 
 from agent.governance import call_with_governance
 from agent.llm import call_model
-from agent.tools import TOOL_SCHEMAS, TOOL_FUNCTIONS, LocationLookupError
+from agent.tools import TOOL_SCHEMAS, TOOL_FUNCTIONS, FlightInputError, FlightLookupError, LocationLookupError
 
 MAX_STEPS = 4
 
 SYSTEM_PROMPT = (
     "You are TravelBud, a travel assistant. Use get_hotels(city) to find "
-    "hotel listings and get_flights(airport1, airport2) for current flights "
-    "between departure and arrival airport IATA codes. If the user asks "
+    "hotel listings and get_flights(airport1, airport2, departure_date) for "
+    "one-way economy flights for one adult, priced in USD where available. "
+    "Ask for the departure date in YYYY-MM-DD format if missing; never guess it. "
+    "Flight fares and availability can change. If the user asks "
     "about their current location or nearby places, use get_current_location() "
     "to estimate their city from the machine's IP, then use that city, region, "
     "and country for relevant subsequent searches. Do not call it otherwise. "
@@ -25,8 +27,7 @@ SYSTEM_PROMPT = (
     "code: ask for departure and arrival IATA codes rather than guessing. "
     "If location lookup fails, ask the user for their city. Ask for missing "
     "information instead of guessing. Hotel listings do not include prices or "
-    "availability; flight results do not include fares or booking availability "
-    "and may not cover future dates. Only state facts returned by the tools, "
+    "availability. Only state facts returned by the tools, "
     "give the hotel addresses and sources, and explain any limitations "
     "or errors. Credit OpenStreetMap contributors for hotel data."
 )
@@ -76,7 +77,7 @@ def run_query(q_id, question: str) -> str:
                 except (urllib.error.URLError, TimeoutError) as exc:
                     result = {"error": f"{tu.name} could not reach its data service: {exc}"}
                     is_error = True
-                except LocationLookupError as exc:
+                except (LocationLookupError, FlightInputError, FlightLookupError) as exc:
                     result = {"error": str(exc)}
                     is_error = True
             tool_result = {"type": "tool_result", "tool_use_id": tu.id, "content": json.dumps(result)}
