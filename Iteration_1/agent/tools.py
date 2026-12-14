@@ -62,6 +62,34 @@ TOOL_SCHEMAS = [
             "required": ["airport1", "airport2", "departure_date"],
         },
     },
+    {
+        "name": "get_things_to_do",
+        "description": "Find tourist attractions, museums, galleries, viewpoints, theme parks, zoos, or aquariums in a city. Operating hours, ticket prices, and availability are not included.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "description": "City name, preferably including state or country (e.g., 'Minneapolis, MN' or 'Paris, France')."
+                },
+                "category_tag": {
+                    "type": "string",
+                    "enum": [
+                        "attraction",
+                        "museum",
+                        "gallery",
+                        "viewpoint",
+                        "theme_park",
+                        "zoo",
+                        "aquarium"
+                    ],
+                    "description": "The specific category of activity to search for. Defaults to 'attraction' for general sightseeing."
+                }
+            },
+            "required": ["city"]
+    }
+}
+
 ]
 
 _nominatim_lock = threading.Lock()
@@ -188,9 +216,64 @@ def get_flights(airport1: str, airport2: str, departure_date: str) -> dict:
         "note": "Fares and availability can change; an itinerary may not include a price.",
     }
 
+def get_things_to_do(city: str, category_tag: str = "attraction") -> dict:
+    """
+    Finds things to do in a given city using OpenStreetMap's Nominatim API
+    with zero external dependencies.
+    """
+    if not isinstance(city, str) or not city.strip():
+        raise ValueError("city must be a non-empty string")
+
+    tag = category_tag.strip().lower()
+    allowed_types = {"attraction", "museum", "gallery", "viewpoint", "theme_park", "zoo", "aquarium"}
+    if tag not in allowed_types:
+        tag = "attraction"
+
+    params = urllib.parse.urlencode({
+        "q": f"[{tag}] in {city.strip()}",
+        "format": "jsonv2",
+        "addressdetails": 1,
+        "limit": 30,
+    })
+    base = os.environ.get("NOMINATIM_URL", "https://nominatim.openstreetmap.org").rstrip("/")
+
+    global _last_nominatim_request
+    with _nominatim_lock:
+        delay = 1.0 - (time.monotonic() - _last_nominatim_request)
+        if delay > 0:
+            time.sleep(delay)
+        _last_nominatim_request = time.monotonic()
+        places = _read_json(f"{base}/search?{params}")
+
+    if not isinstance(places, list):
+        raise ValueError("Nominatim returned an invalid response")
+
+    activities = []
+    for place in places:
+        if place.get("category") != "tourism" or place.get("type") != tag:
+            continue
+        activities.append({
+            "name": place.get("name") or f"Unnamed {tag}",
+            "type": place.get("type"),
+            "address": place["display_name"],
+            "latitude": place["lat"],
+            "longitude": place["lon"],
+        })
+
+    return {
+        "location": city.strip(),
+        "category": tag,
+        "things_to_do": activities,
+        "limit": 30,
+        "note": "Search results are limited matches; check each address for its actual location.",
+        "source": "OpenStreetMap contributors (https://openstreetmap.org)",
+    }
+
+
 
 TOOL_FUNCTIONS = {
     "get_current_location": get_current_location,
     "get_hotels": get_hotels,
     "get_flights": get_flights,
+    "get_things_to_do": get_things_to_do,
 }

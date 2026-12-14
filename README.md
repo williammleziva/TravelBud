@@ -42,8 +42,12 @@ uv run python main.py "Find flights from MSP to JFK on 2027-06-15"
   date in `YYYY-MM-DD` format. Prices are requested in USD and may be absent;
   fares and availability can change. This unofficial scraper can stop working
   if Google changes its site.
+- `get_things_to_do(city, category_attraction)` searches OpenStreetMap for up to 30 attractions. 
+  Results are a limited selection, not a complete list or a
+  guaranteed city-boundary search; check each address. Prices and availability
+  are not included. Include a state or country to disambiguate a city.
 
-Hotel data is from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+Hotel and Attractions data is from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 The public [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/)
 limits all users of an application to one request per second and prohibits
 autocomplete and systematic queries. Use it only for modest, user-initiated
