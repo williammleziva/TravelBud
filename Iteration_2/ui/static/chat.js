@@ -145,7 +145,12 @@ document.addEventListener("DOMContentLoaded", function () {
               }
               var line = document.createElement("div");
               line.className = event.role === "summary" ? "tool-event summary-event" : "tool-event";
-              line.textContent = (event.role === "summary" ? "Summary: " : "Tool: ") + event.content;
+              if (event.role === "tool" && typeof event.arguments !== "string") {
+                throw new Error("Invalid tool arguments");
+              }
+              line.textContent = event.role === "summary"
+                ? "Summary: " + event.content
+                : "Tool: " + event.content + " " + event.arguments;
               list.insertBefore(line, indicator);
               events.push(line);
             });

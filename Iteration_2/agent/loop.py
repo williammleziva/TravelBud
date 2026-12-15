@@ -69,7 +69,7 @@ def run_query(q_id, question: str, messages: list | None = None, prepare_message
         tool_results = []
         for tu in tool_uses:
             if on_tool_call is not None:
-                on_tool_call(tu.name)
+                on_tool_call(tu.name, tu.input)
             fn = TOOL_FUNCTIONS.get(tu.name)
             is_error = False
             if fn is None:

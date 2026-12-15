@@ -40,15 +40,17 @@ conversation** to clear the current chat.
 Conversation history is held in server memory and is cleared when the server
 restarts. The page, reusable chat components, and static assets live in `ui/`;
 `app.py` keeps the routes and conversation context management.
-Assistant replies support Markdown formatting such as bold text, lists, and
-links. Raw HTML is displayed as text, and images are shown as links rather than
+Assistant replies support Markdown formatting such as bold text, lists, tables,
+and links. Raw HTML is displayed as text, and images are shown as links rather than
 loaded automatically.
 
 While a reply is being generated, the chat shows a processing indicator. Turn
-on **Dev** in the header to show tool names as they are called and conversation
-summaries when they are generated. Tool arguments and results are not displayed,
-but summaries can contain conversation details. The toggle is remembered in the
-browser, and Dev lines remain available in the current chat until it is cleared.
+on **Dev** in the header to show tool names and passed arguments as they are
+called, and conversation summaries when they are generated. Arguments and
+summaries can contain conversation details; tool results are not displayed.
+Arguments and summaries are sent to the browser even when Dev is off. The toggle
+is remembered in the browser, and Dev lines remain available in the current
+chat until it is cleared.
 Live updates require JavaScript and a server that can handle concurrent requests.
 
 ### Command line

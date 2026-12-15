@@ -33,7 +33,9 @@ class ChatMarkdownRenderer(mistune.HTMLRenderer):
         return self.link(text, url, title)
 
 
-_chat_markdown = mistune.create_markdown(renderer=ChatMarkdownRenderer(escape=True), hard_wrap=True)
+_chat_markdown = mistune.create_markdown(
+    renderer=ChatMarkdownRenderer(escape=True), hard_wrap=True, plugins=["table"]
+)
 
 
 @app.template_filter("chat_markdown")
@@ -283,10 +285,13 @@ def ask():
         conversation.events = []
         working = Conversation(messages=list(conversation.messages), summary=conversation.summary)
 
-    def on_tool_call(name):
+    def on_tool_call(name, arguments):
         display_name = " ".join(name.split())[:128]
+        display_arguments = json.dumps(arguments, ensure_ascii=False)
         with conversation.lock:
-            conversation.events.append({"role": "tool", "content": display_name})
+            conversation.events.append({
+                "role": "tool", "content": display_name, "arguments": display_arguments
+            })
 
     def on_summary(summary):
         with conversation.lock:

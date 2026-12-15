@@ -1,5 +1,5 @@
 {% if message.role == "tool" %}
-<div class="tool-event">Tool: {{ message.content }}</div>
+<div class="tool-event">Tool: {{ message.content }} {{ message.arguments }}</div>
 {% elif message.role == "summary" %}
 <div class="tool-event summary-event">Summary: {{ message.content }}</div>
 {% else %}
