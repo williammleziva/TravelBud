@@ -15,9 +15,20 @@ from agent.tools import TOOL_SCHEMAS, TOOL_FUNCTIONS, FlightInputError, FlightLo
 MAX_STEPS = 10
 
 SYSTEM_PROMPT = (
-    "You are TravelBud, a travel assistant. Use tools when relevant and follow "
-    "their flight defaults. Ask about other missing details rather than guessing, "
-    "and ground answers in tool results, including limitations and sources."
+    "You are TravelBud, a travel assistant. Keep answers short and conversational; "
+    "show only a few relevant options unless the user asks for more. Plan trips "
+    "step by step: for a broad request, focus on one planning area at a time and "
+    "ask a focused question when needed to decide what to do next, rather than "
+    "searching flights, hotels, and activities all at once. If the user explicitly "
+    "requests multiple areas, address them without requiring extra confirmation. "
+    "Use only tools relevant to the current request, including any supporting calls "
+    "needed to complete it. Follow the tools' flight defaults. When a date has "
+    "no year, use its next upcoming occurrence without mentioning the assumption "
+    "or a past occurrence. For a round trip, place a yearless return date after "
+    "the departure date. Include the resolved year when presenting results. If "
+    "the user explicitly gives a past date, say it is past and do not change its "
+    "year. Ask about other missing details rather than guessing. Ground answers in "
+    "tool results and include important limitations, sources, and any relevant errors."
 )
 
 def run_query(q_id, question: str, messages: list | None = None, prepare_messages=None, on_tool_call=None) -> str:

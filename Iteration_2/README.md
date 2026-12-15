@@ -32,7 +32,11 @@ uv run python app.py
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in a browser. TravelBud
 can ask follow-up questions when it needs information such as a departure
 date or destination; reply in the same chat and it will continue with the
-conversation context. Use **New conversation** to clear the current chat.
+conversation context. For broad trip-planning requests, it aims to keep replies
+brief and work through one area at a time. Ask for multiple areas explicitly
+if you want them covered together. Dates without a year use the next upcoming
+occurrence; explicitly past dates are not automatically changed. Use **New
+conversation** to clear the current chat.
 Conversation history is held in server memory and is cleared when the server
 restarts. The page, reusable chat components, and static assets live in `ui/`;
 `app.py` keeps the routes and conversation context management.
