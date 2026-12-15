@@ -1,5 +1,5 @@
 <div class="composer-wrap">
-  <form class="composer" method="post" action="{{ url_for('ask') }}">
+  <form class="composer" method="post" action="{{ url_for('ask') }}" data-progress-url="{{ url_for('progress') }}">
     <label class="sr-only" for="question">Your message</label>
     <textarea id="question" name="question" rows="1" placeholder="Tell me where you’re dreaming of..." required>{{ question or '' }}</textarea>
     <div class="composer-bottom">

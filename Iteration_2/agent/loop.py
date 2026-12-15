@@ -20,7 +20,7 @@ SYSTEM_PROMPT = (
     "and ground answers in tool results, including limitations and sources."
 )
 
-def run_query(q_id, question: str, messages: list | None = None) -> str:
+def run_query(q_id, question: str, messages: list | None = None, prepare_messages=None, on_tool_call=None) -> str:
     run_id = str(uuid.uuid4())
     if messages is None:
         messages = []
@@ -30,8 +30,13 @@ def run_query(q_id, question: str, messages: list | None = None) -> str:
 
     while step < MAX_STEPS:
         step += 1
+        model_messages = messages
+        if prepare_messages is not None:
+            model_messages = prepare_messages(
+                messages, system_prompt, TOOL_SCHEMAS, run_id, q_id, step
+            )
         response = call_with_governance(
-            lambda: call_model(messages, TOOL_SCHEMAS, system_prompt),
+            lambda: call_model(model_messages, TOOL_SCHEMAS, system_prompt),
             call_type="model",
             tool_name=None,
             run_id=run_id,
@@ -52,6 +57,8 @@ def run_query(q_id, question: str, messages: list | None = None) -> str:
 
         tool_results = []
         for tu in tool_uses:
+            if on_tool_call is not None:
+                on_tool_call(tu.name)
             fn = TOOL_FUNCTIONS.get(tu.name)
             is_error = False
             if fn is None:

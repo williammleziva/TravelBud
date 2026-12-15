@@ -16,6 +16,8 @@ from primp import RequestError
 
 logger = logging.getLogger(__name__)
 
+FLIGHT_RESULT_LIMIT = 10
+
 TOOL_SCHEMAS = [
     {
         "name": "get_current_location",
@@ -51,6 +53,8 @@ TOOL_SCHEMAS = [
         "name": "get_flights",
         "description": (
             "Find one-way economy flights for one or more adults between airports on a departure date. "
+            f"Returns at most {FLIGHT_RESULT_LIMIT} results in provider order; "
+            "disclose that the selection is limited. "
             "For round trips, call this tool twice independently: outbound from origin to "
             "destination, then return with airports reversed and the same adult count. "
             "Explain that these are separate "
@@ -290,9 +294,14 @@ def get_flights(airport1: str, airport2: str, departure_date: str, adults: int =
         "seat": "economy",
         "passengers": {"adults": adults},
         "currency": "USD",
-        "flights": [asdict(flight) for flight in flights],
+        "flights": [asdict(flight) for flight in flights[:FLIGHT_RESULT_LIMIT]],
+        "limit": FLIGHT_RESULT_LIMIT,
+        "total_results": len(flights),
         "source": "Google Flights via fast-flights",
-        "note": "Fares and availability can change; an itinerary may not include a price.",
+        "note": (
+            f"Results are limited to the first {FLIGHT_RESULT_LIMIT} returned by Google Flights and may not include "
+            "all available flights. Fares and availability can change; an itinerary may not include a price."
+        ),
     }
 
 def get_things_to_do(city: str, category_tag: str = "attraction") -> dict:

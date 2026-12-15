@@ -13,4 +13,5 @@ dependencies = [
     "fast-flights>=3.1.0,<4",
     "primp>=2,<3",
     "flask>=3.0.0",
+    "mistune>=3.4,<4",
 ]

@@ -1,7 +1,7 @@
 # TravelBud
 
-TravelBud is a travel assistant that looks up hotel listings and flights,
-with model and tool-call telemetry.
+TravelBud is a travel assistant that looks up hotel listings, flights, and
+things to do, with model and tool-call telemetry.
 
 ## Setup
 
@@ -16,6 +16,8 @@ Copy-Item .env.example .env
 In `.env`, configure `MODEL_MODE` and the credentials and model for your
 selected provider (`ANTHROPIC_API_KEY` and `FINAL_PROJECT_MODEL` for `quality`,
 or `HUGGINGFACEHUB_API_TOKEN` and `HF_MODEL` for `cheap`).
+`MAX_OUTPUT_TOKENS` sets the output limit for either provider and defaults to
+4096. Choose a value supported by your model.
 
 ## Usage
 
@@ -34,6 +36,16 @@ conversation context. Use **New conversation** to clear the current chat.
 Conversation history is held in server memory and is cleared when the server
 restarts. The page, reusable chat components, and static assets live in `ui/`;
 `app.py` keeps the routes and conversation context management.
+Assistant replies support Markdown formatting such as bold text, lists, and
+links. Raw HTML is displayed as text, and images are shown as links rather than
+loaded automatically.
+
+While a reply is being generated, the chat shows a processing indicator. Turn
+on **Dev** in the header to show tool names as they are called and conversation
+summaries when they are generated. Tool arguments and results are not displayed,
+but summaries can contain conversation details. The toggle is remembered in the
+browser, and Dev lines remain available in the current chat until it is cleared.
+Live updates require JavaScript and a server that can handle concurrent requests.
 
 ### Command line
 
@@ -45,29 +57,27 @@ uv run python main.py "Find flights from MSP to JFK on 2027-06-15"
 
 - `get_current_location()` estimates the city from the public IP of the
   machine running TravelBud using [ipwho.is](https://ipwhois.io/documentation).
-  It runs when you request your location or nearby results, or when planning
-  flights without a departure city, airport, or known home airport. The service
-  receives that machine's IP address, and the estimated city is sent to the
-  configured model provider and, for hotel or activity searches, to Nominatim.
-  For flights, TravelBud assumes the largest or primary commercial airport
-  serving the estimated city. IP location does not establish your actual home
-  airport, and VPNs, proxies, and remote hosts may make it inaccurate; provide
-  a different city or airport to override the assumption. If the lookup fails,
-  TravelBud asks for a departure city or airport.
+  It runs when you request your location or nearby results. The service receives
+  that machine's IP address, and the estimated city is sent to the configured
+  model provider and, for hotel searches, to Nominatim. VPNs, proxies, and remote
+  hosts may produce an inaccurate location; provide a city if the estimate is
+  wrong. Flight searches still require airport IATA codes.
 - `get_hotels(city)` searches OpenStreetMap for up to 30 matching hotel
   listings. Results are a limited selection, not a complete list or a
   guaranteed city-boundary search; check each address. Prices and availability
   are not included. Include a state or country to disambiguate a city.
-- `get_flights(airport1, airport2, departure_date, adults=1)` searches Google Flights
+- `get_flights(airport1, airport2, departure_date)` searches Google Flights
   via [fast-flights](https://github.com/AWeirdDev/flights) for one-way economy
-  flights for 1 to 9 adults, defaulting to one. If a date omits its year,
-  TravelBud uses the next upcoming occurrence. Round trips are searched as two
-  separate one-way legs, with the airports reversed and the same passenger count
-  for the return. Prices are requested in USD and may be absent; fares and
-  availability can change. This unofficial scraper can stop working if Google
-  changes its site.
+  flights for one adult. Supply three-letter IATA airport codes and a departure
+  date in `YYYY-MM-DD` format. Prices are requested in USD and may be absent;
+  fares and availability can change. This unofficial scraper can stop working
+  if Google changes its site.
+- `get_things_to_do(city, category_attraction)` searches OpenStreetMap for up to 30 attractions.
+  Results are a limited selection, not a complete list or a
+  guaranteed city-boundary search; check each address. Prices and availability
+  are not included. Include a state or country to disambiguate a city.
 
-Hotel data is from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+Hotel and Attractions data is from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 The public [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/)
 limits all users of an application to one request per second and prohibits
 autocomplete and systematic queries. Use it only for modest, user-initiated
@@ -80,5 +90,21 @@ only within one process, so operators must enforce the application-wide limit.
 `USE_DB=False` writes telemetry to `db/telemetry.csv` relative to the working
 directory. Set `USE_DB=True` and `DB_URL` to use PostgreSQL after applying
 `db/schema.sql`. Configure the token cost settings for your model provider.
+Context-summary model calls have `call_type=model` and
+`tool_name=context_summary`; the latter is a label, not a tool invocation.
+The outcome describes the model call, not subsequent summary validation.
 
+## Conversation summaries
+
+The web chat summarizes completed older turns when its estimated context exceeds
+`CONTEXT_SUMMARY_THRESHOLD_TOKENS`, which defaults to `CONTEXT_WINDOW_TOKENS`
+(16384 by default). Set a lower threshold to leave headroom, and keep the window
+within your model and provider's limits. `MAX_OUTPUT_TOKENS` reserves space for
+the reply. The estimate is not an exact token count.
+
+Summaries use user messages and final answers, not raw tool results, so some
+details may be lost. The visible transcript stays intact; enable **Dev** to see
+summaries. An oversized active turn can still exceed the context limit. Summary
+calls add cost and appear in telemetry as `context_summary`. Summaries are
+cleared with the conversation or when the server restarts.
 

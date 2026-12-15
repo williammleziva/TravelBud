@@ -63,13 +63,17 @@
           <span class="topbar-title">Plan a trip</span>
         </div>
         <div class="topbar-actions">
+          <label class="dev-toggle" title="Show tool calls and summaries in the conversation">
+            <input id="dev-toggle" type="checkbox">
+            <span>Dev</span>
+          </label>
           <form method="post" action="{{ url_for('new_conversation') }}">
             <button class="mobile-new" type="submit" aria-label="Start a new conversation">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               <span>New chat</span>
             </button>
           </form>
-          <div class="online-status"><span></span> Ready to help</div>
+          <div class="online-status"><span class="status-dot" aria-hidden="true"></span><span class="status-label">Ready to help</span></div>
         </div>
       </header>
 
@@ -108,9 +112,7 @@
         {% endif %}
       </section>
 
-      {% if error %}
-        <p class="error-banner" role="alert">{{ error }}</p>
-      {% endif %}
+      <p class="error-banner" role="alert"{% if not error %} hidden{% endif %}>{{ error or '' }}</p>
 
       {% include "components/composer.html" %}
     </main>
