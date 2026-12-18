@@ -1,0 +1,16 @@
+
+[project]
+name = "travelbud"
+version = "0.1.0"
+description = "A travel agent assistant that assists with looking up htels and current flight with governance tracking"
+requires-python = ">=3.11"
+
+dependencies = [
+    "anthropic>=0.40.0",
+    "psycopg2-binary>=2.9.9",
+    "psutil>=6.0.0",
+    "python-dotenv>=1.0.0",
+    "huggingface_hub>=0.26.0",
+    "fast-flights>=3.1.0,<4",
+    "primp>=2,<3",
+]
