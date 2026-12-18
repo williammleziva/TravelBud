@@ -126,7 +126,26 @@ TOOL_SCHEMAS = [
             },
             "required": ["city"]
     }
+},
+{
+    "name": "get_restaurants",
+    "description": "Find restaurant listings in a city, with optional dietary restriction filtering. Prices and availability are not included.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "city": {
+                "type": "string",
+                "description": "City name, preferably including state or country.",
+            },
+            "dietary_restrictions": {
+                "type": "string",
+                "description": "Optional dietary restriction or preference (e.g., 'vegan', 'vegetarian', 'gluten-free', 'halal').",
+            },
+        },
+        "required": ["city"],
+    },
 }
+
 
 ]
 
@@ -357,11 +376,72 @@ def get_things_to_do(city: str, category_tag: str = "attraction") -> dict:
         "source": "OpenStreetMap contributors (https://openstreetmap.org)",
     }
 
+def get_restaurants(city: str, dietary_restrictions: str | None = None) -> dict:
+    if not isinstance(city, str) or not city.strip():
+        raise ValueError("city must be a non-empty string")
 
+    clean_city = city.strip()
+    clean_diet = (dietary_restrictions or "").strip()
+
+    query = f"{clean_diet} [restaurant] in {clean_city}" if clean_diet else f"[restaurant] in {clean_city}"
+
+    params = urllib.parse.urlencode({
+        "q": query,
+        "format": "jsonv2",
+        "addressdetails": 1,
+        "extratags": 1,
+        "limit": 30,
+    })
+    base = os.environ.get("NOMINATIM_URL", "https://nominatim.openstreetmap.org").rstrip("/")
+
+    global _last_nominatim_request
+    with _nominatim_lock:
+        delay = 1.0 - (time.monotonic() - _last_nominatim_request)
+        if delay > 0:
+            time.sleep(delay)
+        _last_nominatim_request = time.monotonic()
+        places = _read_json(f"{base}/search?{params}")
+
+    if not isinstance(places, list):
+        raise ValueError("Nominatim returned an invalid response")
+
+    allowed_types = {"restaurant", "cafe", "fast_food", "bar", "pub", "food_court"}
+    restaurants = []
+
+    for place in places:
+        if place.get("category") != "amenity" or place.get("type") not in allowed_types:
+            continue
+
+        extratags = place.get("extratags") or {}
+        diet_tags = {
+            k.replace("diet:", ""): v
+            for k, v in extratags.items()
+            if k.startswith("diet:")
+        }
+
+        restaurants.append({
+            "name": place.get("name") or "Unnamed restaurant",
+            "type": place.get("type"),
+            "cuisine": extratags.get("cuisine"),
+            "dietary_options": diet_tags or None,
+            "address": place["display_name"],
+            "latitude": place["lat"],
+            "longitude": place["lon"],
+        })
+
+    return {
+        "location": clean_city,
+        "dietary_restrictions": clean_diet or None,
+        "restaurants": restaurants,
+        "limit": 30,
+        "note": "Search results are limited matches; check each address and confirm dietary accommodations directly with the venue.",
+        "source": "OpenStreetMap contributors (https://www.openstreetmap.org/copyright)",
+    }
 
 TOOL_FUNCTIONS = {
     "get_current_location": get_current_location,
     "get_hotels": get_hotels,
     "get_flights": get_flights,
     "get_things_to_do": get_things_to_do,
+    "get_restaurants": get_restaurants,
 }

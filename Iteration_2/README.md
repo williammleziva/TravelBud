@@ -82,8 +82,13 @@ uv run python main.py "Find flights from MSP to JFK on 2027-06-15"
   Results are a limited selection, not a complete list or a
   guaranteed city-boundary search; check each address. Prices and availability
   are not included. Include a state or country to disambiguate a city.
+- `get_restaurant(city, dietary_restrictions)` searches OpenStreetMap for up to 30 restaurants.
+  Will also look for restaurants that meet dietary restrictions if specified.
+  Results are a limited selection, not a complete list or a
+  guaranteed city-boundary search; check each address. Prices and availability
+  are not included. Include a state or country to disambiguate a city.
 
-Hotel and Attractions data is from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+Hotel, Attractions, and Restaurant data is from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 The public [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/)
 limits all users of an application to one request per second and prohibits
 autocomplete and systematic queries. Use it only for modest, user-initiated
