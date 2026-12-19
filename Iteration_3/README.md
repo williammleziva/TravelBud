@@ -42,7 +42,8 @@ occurrence; explicitly past dates are not automatically changed. Use **New
 conversation** to clear the current chat; saved long-term memories remain.
 Conversation history is held in server memory and is cleared when the server
 restarts. The page, reusable chat components, and static assets live in `ui/`;
-`app.py` keeps the routes and conversation context management.
+`app.py` handles routes, while `memory/short_term_memory.py` manages in-process
+conversation state and context summarization.
 Assistant replies support Markdown formatting such as bold text, lists, tables,
 and links. Raw HTML is displayed as text, and images are shown as links rather than
 loaded automatically.

@@ -11,7 +11,7 @@ from datetime import date
 
 from agent.governance import call_with_governance
 from agent.llm import call_model
-from agent.memory import MEMORY_FUNCTIONS, MEMORY_SCHEMAS, MemoryServiceError, invoke_memory_tool
+from memory.qdrant_memory import MEMORY_FUNCTIONS, MEMORY_SCHEMAS, MemoryServiceError, invoke_memory_tool
 from agent.tools import TOOL_SCHEMAS, TOOL_FUNCTIONS, FlightInputError, FlightLookupError, LocationLookupError
 
 logger = logging.getLogger(__name__)

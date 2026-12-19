@@ -12,7 +12,7 @@ from huggingface_hub import InferenceClient
 from qdrant_client import QdrantClient, models
 
 
-# 1. Hugging Face API token
+# Hugging Face API token and Qdrant-backed long-term memory.
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 config = dotenv_values(PROJECT_DIR.parent / ".env")
 
