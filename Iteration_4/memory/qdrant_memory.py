@@ -1,6 +1,7 @@
 
 from pathlib import Path
 from uuid import uuid4
+import atexit
 import inspect
 import logging
 import os
@@ -104,6 +105,9 @@ def close_memory():
         if _qdrant is not None:
             _qdrant.close()
             _hf, _qdrant = None, None
+
+
+atexit.register(close_memory)
 
 
 # 4. Convert text into an embedding
