@@ -11,6 +11,18 @@ import anthropic
 from types import SimpleNamespace
 from huggingface_hub import InferenceClient
 
+
+def max_output_tokens():
+    raw = os.environ.get("MAX_OUTPUT_TOKENS", "4096")
+    try:
+        limit = int(raw)
+    except ValueError as exc:
+        raise ValueError("MAX_OUTPUT_TOKENS must be a positive integer") from exc
+    if limit <= 0:
+        raise ValueError("MAX_OUTPUT_TOKENS must be a positive integer")
+    return limit
+
+
 def match_anthropic_format(hf_response):
     """Map an HF chat-completions response to Anthropic's .content / .usage shape."""
     message = hf_response.choices[0].message
@@ -31,6 +43,7 @@ def match_anthropic_format(hf_response):
     usage = getattr(hf_response, "usage", None)
     return SimpleNamespace(
         content=content,
+        stop_reason=getattr(hf_response.choices[0], "finish_reason", None),
         usage=SimpleNamespace(
             input_tokens=getattr(usage, "prompt_tokens", None) if usage else None,
             output_tokens=getattr(usage, "completion_tokens", None) if usage else None,
@@ -68,10 +81,8 @@ def _messages_for_hf(messages):
     return result
 
 
-def call_model_hf(messages, tools, system_prompt):
-    client = InferenceClient(api_key=os.environ["HUGGINGFACEHUB_API_TOKEN"])
-    serialized_messages = _messages_for_hf(messages)
-    hf_tools = [
+def _tools_for_hf(tools):
+    return [
         {
             "type": "function",
             "function": {
@@ -82,11 +93,17 @@ def call_model_hf(messages, tools, system_prompt):
         }
         for tool in tools
     ]
+
+
+def call_model_hf(messages, tools, system_prompt):
+    client = InferenceClient(api_key=os.environ["HUGGINGFACEHUB_API_TOKEN"])
+    serialized_messages = _messages_for_hf(messages)
+    hf_tools = _tools_for_hf(tools)
     hf_response = client.chat.completions.create(
         model=os.environ.get("HF_MODEL"),
-        max_tokens=512,
+        max_tokens=max_output_tokens(),
         messages=[{"role": "system", "content": system_prompt}, *serialized_messages],
-        tools=hf_tools,
+        **({"tools": hf_tools} if hf_tools else {}),
     )
     return match_anthropic_format(hf_response)
 
@@ -95,10 +112,10 @@ def call_model_anthropic(messages, tools, system_prompt):
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     return client.messages.create(
         model=os.environ.get("FINAL_PROJECT_MODEL"),
-        max_tokens=1024,
+        max_tokens=max_output_tokens(),
         system=system_prompt,
         messages=messages,
-        tools=tools,
+        **({"tools": tools} if tools else {}),
     )
 
 

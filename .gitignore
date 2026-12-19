@@ -225,3 +225,4 @@ __marimo__/
 # Project-specific
 tests/
 telemetry.csv
+Iteration_3/qdrant_data/

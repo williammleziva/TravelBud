@@ -1,0 +1,13 @@
+<div class="composer-wrap">
+  <form class="composer" method="post" action="{{ url_for('ask') }}" data-progress-url="{{ url_for('progress') }}">
+    <label class="sr-only" for="question">Your message</label>
+    <textarea id="question" name="question" rows="1" placeholder="Tell me where you’re dreaming of..." required>{{ question or '' }}</textarea>
+    <div class="composer-bottom">
+      <span class="composer-hint"><span class="hint-sparkle">✦</span> Travel plans, made a little easier</span>
+      <button class="send-button" type="submit" aria-label="Send message">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </form>
+  <p class="disclaimer">TravelBud can make mistakes. Double-check important travel details.</p>
+</div>
