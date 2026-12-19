@@ -227,3 +227,5 @@ tests/
 telemetry.csv
 Iteration_3/qdrant_data/
 Iteration_3/db/telemetry.sqlite3
+Iteration_4/qdrant_data/
+Iteration_4/db/telemetry.sqlite3*

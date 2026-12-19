@@ -1,4 +1,6 @@
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -105,6 +107,42 @@ class LongTermMemoryTests(unittest.TestCase):
             memory.remember_preference("", "vegetarian")
         with self.assertRaises(memory.MemoryServiceError):
             memory.edit_memory("missing", {"destination": "Denver"})
+
+    def test_client_closed_at_shutdown(self):
+        script = """
+import sys
+from memory import qdrant_memory as memory
+
+memory.token = "local-test"
+memory.USER_ID = "test-user"
+memory.EMBEDDING_MODEL = "local-test"
+memory.EMBEDDING_DIMENSIONS = "3"
+memory.COLLECTION = "shutdown-test"
+memory.QDRANT_PATH = sys.argv[1]
+_, client = memory._get_clients()
+
+class TrackedClient:
+    def __init__(self, client):
+        self.client = client
+
+    def close(self):
+        self.client.close()
+        print("Qdrant closed before shutdown", flush=True)
+
+memory._qdrant = TrackedClient(client)
+del client
+"""
+        with tempfile.TemporaryDirectory() as path:
+            result = subprocess.run(
+                [sys.executable, "-c", script, path],
+                cwd=PROJECT_DIR,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Qdrant closed before shutdown", result.stdout)
+        self.assertNotIn("Exception ignored", result.stderr)
 
     def test_memory_schemas_and_golden_cases_are_present(self):
         names = {schema["name"] for schema in memory.MEMORY_SCHEMAS}

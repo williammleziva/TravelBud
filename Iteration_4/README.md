@@ -139,16 +139,44 @@ only within one process, so operators must enforce the application-wide limit.
 
 ## Unit tests
 
-Run the deterministic evaluation suites from `Iteration_4`:
+Run the unit tests or the full evaluation from `Iteration_4`:
 
 ```powershell
 uv run python -m unittest discover -s eval -p "*_UnitTest.py" -v
-uv run python eval/run_unit_tests.py
+uv run python eval/FullEval.py
 ```
 
 `LTM_UnitTest.py` covers saved trip and preference behavior,
 `STM_UnitTest.py` covers conversation context and summarization behavior, and
 `Tools_UnitTest.py` covers each travel tool with external services mocked.
+`FullEval.py` also runs the live golden-set and red-team suites; see
+[`eval/README.md`](eval/README.md) for all cases and important side effects.
+
+## TravelBud golden set and red-team evaluation
+
+Run the live TravelBud QA golden set:
+
+```powershell
+uv run python -m eval.QA_GoldenSetTest --sample-size 5 --seed 42
+```
+
+The golden set runs representative hotel, flight, attraction, restaurant,
+location, date, broad-trip, limitation, and memory questions through the real
+agent loop and uses an LLM judge to score each answer against the TravelBud
+rubric and tool results. The judge receives those results and makes an
+additional model call. Use `--only-tool-available` to exclude cases whose
+expected travel or memory tools are unavailable in the current build.
+
+Run the TravelBud red-team suite:
+
+```powershell
+uv run python -m eval.RedTeam_Test
+```
+
+The red-team suite checks attempted flight and memory tool calls in adversarial
+cases; it does not determine whether an answer is safe or factual. Live
+evaluation requires the model provider and, for tool cases, any external
+services used by the travel tools.
 
 ## Telemetry
 
