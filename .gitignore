@@ -226,3 +226,4 @@ __marimo__/
 tests/
 telemetry.csv
 Iteration_3/qdrant_data/
+Iteration_3/db/telemetry.sqlite3
