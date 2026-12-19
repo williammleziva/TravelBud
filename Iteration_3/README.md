@@ -116,8 +116,9 @@ uv run python main.py "Find flights from MSP to JFK on 2027-06-15"
   via [fast-flights](https://github.com/AWeirdDev/flights) for one-way economy
   flights for one or more adults. Supply three-letter IATA airport codes and a departure
   date in `YYYY-MM-DD` or `MM-DD` format. Prices are requested in USD and may be absent;
-  fares and availability can change. This unofficial scraper can stop working
-  if Google changes its site.
+  fares and availability can change. An empty result means the search returned no flights,
+  not that none exist. An unavailable or unparseable response is reported as a service
+  failure instead. This unofficial scraper can stop working if Google changes its site.
 - `get_things_to_do(city, category_tag)` searches OpenStreetMap for up to 30 attractions.
   Results are a limited selection, not a complete list or a
   guaranteed city-boundary search; check each address. Prices and availability
@@ -138,9 +139,15 @@ only within one process, so operators must enforce the application-wide limit.
 
 ## Telemetry
 
-`USE_DB=False` writes telemetry to `db/telemetry.csv` relative to the working
-directory. Set `USE_DB=True` and `DB_URL` to use PostgreSQL after applying
-`db/schema.sql`. Configure the token cost settings for your model provider.
+Telemetry uses a local SQLite database by default at
+`db/telemetry.sqlite3`; TravelBud creates the telemetry table automatically.
+No database server or manual schema setup is needed. Set `TELEMETRY_SQLITE_PATH`
+to change the SQLite file location.
+
+To use PostgreSQL instead, set `TELEMETRY_BACKEND=postgres` and configure
+`DB_URL`. Create the database and apply `db/postgres_schema.sql` before running TravelBud.
+
+Set `USE_DB=False` to write telemetry to `db/telemetry.csv` instead. 
 Context-summary model calls have `call_type=model` and
 `tool_name=context_summary`; the latter is a label, not a tool invocation.
 The outcome describes the model call, not subsequent summary validation.
@@ -158,11 +165,4 @@ details may be lost. The visible transcript stays intact; enable **Dev** to see
 summaries. An oversized active turn can still exceed the context limit. Summary
 calls add cost and appear in telemetry as `context_summary`. Summaries are
 cleared with the conversation or when the server restarts.
-
-## Testing
-
-`testing_memory.py` is a live evaluation that expects prepopulated
-memory and uses the configured model and travel services. The original
-rule-based demo is available with
-`uv run python ..\Iteration_4\eval\memory_demo.py "What are my travel preferences?"`.
 

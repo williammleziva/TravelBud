@@ -1,7 +1,7 @@
--- TravelBud agent schema.
+-- TravelBud PostgreSQL schema.
 -- Run against a local Postgres database:
 --   createdb travelbud_db
---   psql travelbud_db -f schema.sql
+--   psql travelbud_db -f postgres_schema.sql
 
 -- One row per model call or tool call, written by agent/governance.py.
 CREATE TABLE IF NOT EXISTS telemetry (

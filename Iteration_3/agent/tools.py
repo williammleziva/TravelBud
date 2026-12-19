@@ -53,6 +53,8 @@ TOOL_SCHEMAS = [
         "description": (
             "Find one-way economy flights for one or more adults between airports on a departure date. "
             f"Returns at most {FLIGHT_RESULT_LIMIT} results in provider order; disclose that the selection is limited. "
+            "If no results are returned, say so without claiming no flights exist. "
+            "If the service fails, report that results are unavailable rather than saying no flights were found. "
             "For round trips, search each direction separately with the same adult count. "
             "For cities, use their primary commercial airports and state them. Ensure the return follows the departure. "
             "If the origin is unknown, use get_current_location to estimate it, disclose the assumption, "
@@ -261,6 +263,18 @@ def get_flights(airport1: str, airport2: str, departure_date: str, adults: int =
         raise FlightLookupError(
             "Google Flights returned an unexpected response; flight results are temporarily unavailable."
         ) from exc
+    except TypeError as exc:
+        traceback = exc.__traceback__
+        while traceback and traceback.tb_next:
+            traceback = traceback.tb_next
+        if not (
+            traceback is not None
+            and traceback.tb_frame.f_globals.get("__name__") == "fast_flights.parser"
+        ):
+            raise
+        raise FlightLookupError(
+            "Google Flights returned an unexpected response; flight results are temporarily unavailable."
+        ) from exc
     return {
         "departure_airport": codes[0],
         "arrival_airport": codes[1],
@@ -276,6 +290,9 @@ def get_flights(airport1: str, airport2: str, departure_date: str, adults: int =
         "note": (
             f"Results are limited to the first {FLIGHT_RESULT_LIMIT} returned by Google Flights and may not include "
             "all available flights. Fares and availability can change; an itinerary may not include a price."
+        ) if flights else (
+            "No flights were returned for this search. This does not confirm that no flights are available; "
+            "try another date or airport."
         ),
     }
 
