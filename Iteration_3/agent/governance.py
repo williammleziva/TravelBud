@@ -43,6 +43,30 @@ def _connect_database():
     raise ValueError("TELEMETRY_BACKEND must be 'sqlite' or 'postgres'.")
 
 
+def read_telemetry():
+    """Return column names and telemetry rows, newest first."""
+    if not USE_DB:
+        try:
+            with open(DB_LOG_DIR / "telemetry.csv", newline="") as log_file:
+                reader = csv.reader(log_file)
+                columns = next(reader, [])
+                rows = list(reader)
+        except FileNotFoundError:
+            return [], []
+        return columns, list(reversed(rows))
+
+    conn = _connect_database()
+    try:
+        cur = conn.cursor()
+        try:
+            cur.execute("SELECT * FROM telemetry ORDER BY id DESC")
+            return [column[0] for column in cur.description], cur.fetchall()
+        finally:
+            cur.close()
+    finally:
+        conn.close()
+
+
 def _write_telemetry_row(conn, **row):
     if USE_DB:
         if TELEMETRY_BACKEND not in ("sqlite", "postgres"):

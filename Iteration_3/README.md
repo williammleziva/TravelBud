@@ -148,6 +148,10 @@ To use PostgreSQL instead, set `TELEMETRY_BACKEND=postgres` and configure
 `DB_URL`. Create the database and apply `db/postgres_schema.sql` before running TravelBud.
 
 Set `USE_DB=False` to write telemetry to `db/telemetry.csv` instead. 
+Use **Telemetry** in the chat header to open the configured log in a new tab,
+with the newest entries first; refresh the page for new entries. The page
+shows all stored entries and has no authentication, so only expose the app to
+people who should be able to view the log.
 Context-summary model calls have `call_type=model` and
 `tool_name=context_summary`; the latter is a label, not a tool invocation.
 The outcome describes the model call, not subsequent summary validation.

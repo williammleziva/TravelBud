@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telemetry — TravelBud</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}">
+</head>
+<body>
+  <main class="telemetry-page">
+    <h1>Telemetry log</h1>
+    {% if error %}
+      <p role="alert">{{ error }}</p>
+    {% elif rows %}
+      <p>Newest entries first. Refresh this page to see new entries.</p>
+      <div class="telemetry-table-wrap">
+        <table class="telemetry-table">
+          <thead><tr>{% for column in columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>{% for value in row %}<td>{{ value if value is not none else '' }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>No telemetry entries yet.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

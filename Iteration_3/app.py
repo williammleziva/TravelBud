@@ -4,8 +4,10 @@ Run with ``python app.py`` and open http://127.0.0.1:5000.
 """
 import json
 import os
+import sqlite3
 
 import mistune
+import psycopg2
 from dotenv import load_dotenv
 from markupsafe import Markup
 
@@ -13,6 +15,7 @@ load_dotenv(override=True)
 
 from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 
+from agent.governance import read_telemetry
 from agent.loop import run_query
 from memory.short_term_memory import (
     ContextTooLarge,
@@ -49,6 +52,23 @@ def chat_markdown(content: str) -> Markup:
 @app.route("/", methods=["GET"])
 def index():
     return render_template("chat.html", messages=get_conversation().transcript, error=None)
+
+
+@app.route("/telemetry", methods=["GET"])
+def telemetry():
+    try:
+        columns, rows = read_telemetry()
+    except (OSError, sqlite3.Error, psycopg2.Error, ValueError):
+        app.logger.exception("Could not read telemetry")
+        response = app.make_response(
+            (render_template("telemetry.html", columns=[], rows=[], error="Could not read the telemetry log."), 500)
+        )
+    else:
+        response = app.make_response(
+            render_template("telemetry.html", columns=columns, rows=rows, error=None)
+        )
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.route("/ask", methods=["POST"])
