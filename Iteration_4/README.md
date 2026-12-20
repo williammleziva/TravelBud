@@ -8,7 +8,7 @@ things to do, with model and tool-call telemetry.
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
 ```powershell
-cd Iteration_3
+cd Iteration_4
 uv sync
 Copy-Item .env.example .env
 ```
