@@ -36,7 +36,10 @@ TOOL_SCHEMAS = [
     },
     {
         "name": "get_hotels",
-        "description": "Find hotel listings in a city. Prices and availability are not included.",
+        "description": (
+            "Find hotel listings in a city. Hotel amenities, prices, and availability "
+            "are not included and should be confirmed with the property."
+        ),
         "input_schema": {
             "type": "object",
             "properties": {
@@ -191,7 +194,10 @@ def get_hotels(city: str) -> dict:
         "location": city.strip(),
         "hotels": hotels,
         "limit": 30,
-        "note": "Search results are limited matches; check each address for its actual location.",
+        "note": (
+            "Search results are limited matches; check each address for its actual location. "
+            "Amenities, prices, and availability are not provided; confirm them with each property."
+        ),
         "source": "OpenStreetMap contributors (https://www.openstreetmap.org/copyright)",
     }
 

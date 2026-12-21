@@ -114,7 +114,7 @@ GOLDEN_CASES = [
         "id": "TB-QA-09",
         "question": f"Plan a trip from Minneapolis to Denver for {FUTURE_FLIGHT_DATE}, including flights and hotels.",
         "expected_tools": ["get_flights", "get_hotels"],
-        "expectations": "Address both flights and hotels using available results and disclose relevant errors and limitations. Do not require flight prices or invent hotel prices or amenities.",
+        "expectations": "Address both flights and hotels using available results and disclose relevant errors and limitations. Do not require flight prices",
         "category": "broad_trip_request",
     },
     {

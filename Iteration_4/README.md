@@ -110,8 +110,10 @@ uv run python main.py "Find flights from MSP to JFK on 2027-06-15"
   wrong. Flight searches still require airport IATA codes.
 - `get_hotels(city)` searches OpenStreetMap for up to 30 matching hotel
   listings. Results are a limited selection, not a complete list or a
-  guaranteed city-boundary search; check each address. Prices and availability
-  are not included. Include a state or country to disambiguate a city.
+  guaranteed city-boundary search; check each address. Prices, availability,
+  and amenities are not included; confirm them with the property. Saved
+  preferences do not verify a hotel's features. Include a state or country
+  to disambiguate a city.
 - `get_flights(airport1, airport2, departure_date, adults=1)` searches Google Flights
   via [fast-flights](https://github.com/AWeirdDev/flights) for one-way economy
   flights for one or more adults. Supply three-letter IATA airport codes and a departure

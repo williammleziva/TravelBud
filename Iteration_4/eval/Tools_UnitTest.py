@@ -1,13 +1,16 @@
+import json
 import sys
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
+from agent import loop
 from agent import tools
 
 
@@ -44,6 +47,37 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(len(result["hotels"]), 1)
         self.assertEqual(result["hotels"][0]["name"], "Test Hotel")
         self.assertEqual(result["location"], "Minneapolis")
+
+    def test_hotel_amenity_limitations_reach_model(self):
+        places = [{
+            "category": "tourism", "type": "hotel", "name": "Test Hotel",
+            "display_name": "1 Main St", "lat": "44.0", "lon": "-93.0",
+        }]
+        tool_call = SimpleNamespace(
+            type="tool_use", id="hotel-1", name="get_hotels",
+            input={"city": "Denver"},
+        )
+        responses = [
+            SimpleNamespace(content=[tool_call]),
+            SimpleNamespace(content=[SimpleNamespace(type="text", text="Confirm amenities with the hotel.")]),
+        ]
+        model_calls = []
+
+        def fake_model(messages, schemas, system_prompt):
+            model_calls.append((list(messages), system_prompt))
+            return responses.pop(0)
+
+        with patch.object(tools, "_read_json", return_value=places), \
+             patch.object(tools.time, "sleep", return_value=None), \
+             patch.object(loop, "call_model", side_effect=fake_model), \
+             patch.object(loop, "call_with_governance", side_effect=lambda fn, **kwargs: fn()):
+            answer = loop.run_query(None, "Find hotels with breakfast in Denver.")
+
+        self.assertEqual(answer, "Confirm amenities with the hotel.")
+        hotel_result = json.loads(model_calls[1][0][-1]["content"][0]["content"])
+        self.assertEqual(hotel_result["hotels"][0]["name"], "Test Hotel")
+        self.assertIn("Amenities, prices, and availability are not provided", hotel_result["note"])
+        self.assertIn("Saved preferences are not evidence", model_calls[1][1])
 
     def test_get_flights_builds_query_and_limits_results(self):
         @dataclass

@@ -34,6 +34,8 @@ unsupported hotel guarantees and exact-location claims semantically.
 
 - `test_get_current_location`: IP location parsing.
 - `test_get_hotels_filters_nominatim_results`: hotel result filtering.
+- `test_hotel_amenity_limitations_reach_model`: hotel lookup limitations reach
+  the model and saved preferences are not treated as verified amenities.
 - `test_get_flights_builds_query_and_limits_results`: flight query and result limit.
 - `test_get_things_to_do_filters_category`: attraction category filtering.
 - `test_get_restaurants_includes_dietary_options`: restaurant dietary tags.
