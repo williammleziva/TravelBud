@@ -56,6 +56,43 @@ class FakeQdrant:
         ids = set(points_selector.points)
         self.records = [record for record in self.records if record.id not in ids]
 
+    def query_points(
+        self,
+        collection_name,
+        query,
+        query_filter=None,
+        limit=5,
+        score_threshold=None,
+        with_payload=True,
+        with_vectors=False,
+    ):
+        del collection_name, query, with_payload, with_vectors
+        self.last_query_kwargs = {
+            "query_filter": query_filter,
+            "limit": limit,
+            "score_threshold": score_threshold,
+        }
+
+        type_filter = None
+        if query_filter and getattr(query_filter, "must", None):
+            for cond in query_filter.must:
+                if getattr(cond, "key", None) == "type":
+                    type_filter = cond.match.value
+
+        scored_points = []
+        for record in self.records:
+            if type_filter is not None and record.payload.get("type") != type_filter:
+                continue
+            score = self.scores_by_id.get(str(record.id), 0.75)
+            if score_threshold is not None and score < score_threshold:
+                continue
+            scored_points.append(
+                SimpleNamespace(id=record.id, payload=dict(record.payload), score=score)
+            )
+
+        scored_points.sort(key=lambda pt: pt.score, reverse=True)
+        return SimpleNamespace(points=scored_points[:limit])
+
 
 class LongTermMemoryTests(unittest.TestCase):
     def setUp(self):
@@ -73,7 +110,7 @@ class LongTermMemoryTests(unittest.TestCase):
         saved = memory.remember_trip("Denver", "past", "June", 2026)
 
         self.assertEqual(saved["saved"]["destination"], "Denver")
-        retrieved = memory.get_travel_memories()
+        retrieved = memory.get_travel_memories("test lookup")
         self.assertEqual(len(retrieved["memories"]), 1)
         self.assertEqual(retrieved["memories"][0]["text"], "Traveled to Denver in June 2026.")
 
@@ -81,7 +118,7 @@ class LongTermMemoryTests(unittest.TestCase):
         memory.remember_preference("food", "vegetarian")
         replaced = memory.remember_preference("Food", "vegan")
 
-        preferences = memory.get_travel_memories()["memories"]
+        preferences = memory.get_travel_memories("test lookup")["memories"]
         self.assertEqual(len(preferences), 1)
         self.assertEqual(replaced["saved"]["value"], "vegan")
         self.assertEqual(preferences[0]["category"], "food")
@@ -96,7 +133,42 @@ class LongTermMemoryTests(unittest.TestCase):
 
         forgotten = memory.forget_memory(record_id)
         self.assertEqual(forgotten["forgotten"]["type"], "trip")
-        self.assertEqual(memory.get_travel_memories()["memories"], [])
+        self.assertEqual(memory.get_travel_memories("test lookup")["memories"], [])
+
+    def test_search_travel_memories(self):
+        memory.remember_trip("Reykjavik", "past", "February", 2024, notes="northern lights")
+        memory.remember_trip("Cancun", "planned", "June", 2026, notes="beach")
+        memory.remember_preference("seat", "window")
+
+        reykjavik_id = str(self.qdrant.records[0].id)
+        cancun_id = str(self.qdrant.records[1].id)
+        seat_id = str(self.qdrant.records[2].id)
+
+        self.qdrant.scores_by_id = {
+            reykjavik_id: 0.72,
+            cancun_id: 0.18,
+            seat_id: 0.51,
+        }
+
+        result = memory.search_travel_memories(
+            "cold weather northern lights", limit=5, min_score=0.35
+        )
+        matches = result["matches"]
+        self.assertEqual([m["id"] for m in matches], [reykjavik_id, seat_id])
+        self.assertEqual(matches[0]["score"], 0.72)
+
+        trip_only = memory.search_travel_memories(
+            "winter trip", memory_type="trip", min_score=0.35
+        )["matches"]
+        self.assertEqual(len(trip_only), 1)
+        self.assertEqual(trip_only[0]["destination"], "Reykjavik")
+
+        with self.assertRaises(memory.MemoryServiceError):
+            memory.search_travel_memories("   ")
+        with self.assertRaises(memory.MemoryServiceError):
+            memory.search_travel_memories("beach", limit=0)
+        with self.assertRaises(memory.MemoryServiceError):
+            memory.search_travel_memories("beach", memory_type="hotel")
 
     def test_invalid_memory_inputs_are_rejected(self):
         with self.assertRaises(memory.MemoryServiceError):
@@ -148,7 +220,7 @@ del client
         names = {schema["name"] for schema in memory.MEMORY_SCHEMAS}
         self.assertEqual(names, {
             "get_travel_memories", "remember_trip", "remember_preference",
-            "edit_memory", "forget_memory",
+            "edit_memory", "forget_memory","search_travel_memories",
         })
         self.assertEqual(len(GOLDEN_CASES), 10)
         self.assertTrue(all(expected for _, _, expected in GOLDEN_CASES))

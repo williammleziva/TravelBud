@@ -55,6 +55,7 @@ unsupported hotel guarantees and exact-location claims semantically.
 - `test_edit_and_forget_memory`: editing and deleting a memory.
 - `test_invalid_memory_inputs_are_rejected`: memory input validation.
 - `test_client_closed_at_shutdown`: Qdrant cleanup during normal process exit.
+- `test_search_travel_memories`: semantic memory search.
 - `test_memory_schemas_and_golden_cases_are_present`: registrations and fixture presence;
   it does not execute the listed memory golden cases.
 
