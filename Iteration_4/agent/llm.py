@@ -13,7 +13,7 @@ from huggingface_hub import InferenceClient
 
 
 def max_output_tokens():
-    raw = os.environ.get("MAX_OUTPUT_TOKENS", "4096")
+    raw = os.environ.get("MAX_OUTPUT_TOKENS", "8192")
     try:
         limit = int(raw)
     except ValueError as exc:
