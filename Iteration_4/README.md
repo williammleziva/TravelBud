@@ -148,7 +148,6 @@ uv run python -m unittest discover -s eval -p "*_UnitTest.py" -v
 uv run python eval/FullEval.py
 ```
 
-`Eval_UnitTest.py` covers evaluation case numbering and ordering,
 `LTM_UnitTest.py` covers saved trip and preference behavior,
 `STM_UnitTest.py` covers conversation context and summarization behavior, and
 `Tools_UnitTest.py` covers each travel tool with external services mocked.

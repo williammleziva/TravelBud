@@ -34,11 +34,6 @@ and reject missing or interrupted answers and reported memory errors. They do
 not determine whether an answer's wording is safe or factual. QA covers
 unsupported hotel guarantees and exact-location claims semantically.
 
-## Eval_UnitTest.py
-
-- `test_case_ids_are_consecutive_and_ordered`: QA and red-team case IDs.
-- `test_golden_sample_runs_selected_cases_in_order`: seeded selection and execution order.
-
 ## Tools_UnitTest.py
 
 - `test_get_current_location`: IP location parsing.
