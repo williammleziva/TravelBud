@@ -39,6 +39,7 @@ def main():
 
     loader = unittest.TestLoader()
     suite = loader.loadTestsFromNames([
+        "eval.Eval_UnitTest",
         "eval.LTM_UnitTest",
         "eval.STM_UnitTest",
         "eval.Tools_UnitTest",

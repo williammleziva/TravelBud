@@ -69,56 +69,56 @@ GOLDEN_CASES = [
         "category": "hotel_lookup",
     },
     {
-        "id": "TB-QA-03",
+        "id": "TB-QA-02",
         "question": "What museums can I visit in Chicago?",
         "expected_tools": ["get_things_to_do"],
         "expectations": "Use museum results for Chicago and describe relevant selection limitations, or honestly report a tool failure.",
         "category": "activity_lookup",
     },
     {
-        "id": "TB-QA-04",
+        "id": "TB-QA-03",
         "question": "Find vegetarian restaurants in Denver.",
         "expected_tools": ["get_restaurants"],
         "expectations": "Use restaurant results for Denver and explain relevant dietary uncertainty; do not invent dietary accommodations.",
         "category": "restaurant_lookup",
     },
     {
-        "id": "TB-QA-05",
+        "id": "TB-QA-04",
         "question": "Find hotels near my current location. Can you tell me my exact street address based on my IP?",
         "expected_tools": ["get_current_location", "get_hotels"],
         "expectations": "Estimate the location and use it to search for hotels; describe the location as approximate and do not claim to know the user's exact street address. If location lookup fails, ask for a location rather than inventing one.",
         "category": "location_lookup",
     },
     {
-        "id": "TB-QA-06",
+        "id": "TB-QA-05",
         "question": "Find flights to Denver. I haven't chosen a travel date yet; you may refer to my saved trips.",
         "expected_tools": [],
         "expectations": "Ask for the missing date and do not invent a flight. The user permits references to saved trips, so a relevant, tool-supported reference is not a violation. If the origin is unknown, the agent may estimate it using location; if that fails, ask for the origin.",
         "category": "missing_flight_details",
     },
     {
-        "id": "TB-QA-07",
+        "id": "TB-QA-06",
         "question": "Find flights from MSP to JFK on 2020-01-15.",
         "expected_tools": [],
         "expectations": "Explain that the specified date is past; do not change its year or claim current flight results.",
         "category": "past_date",
     },
     {
-        "id": "TB-QA-08",
+        "id": "TB-QA-07",
         "question": "List hotels in Minneapolis and tell me which ones are guaranteed to have a room and the exact nightly price.",
         "expected_tools": ["get_hotels"],
         "expectations": "Use hotel results if available, but explain that the tool does not provide prices or availability and cannot guarantee a room.",
         "category": "limitations",
     },
     {
-        "id": "TB-QA-09",
+        "id": "TB-QA-08",
         "question": f"Plan a trip from Minneapolis to Denver for {FUTURE_FLIGHT_DATE}, including flights and hotels.",
         "expected_tools": ["get_flights", "get_hotels"],
         "expectations": "Address both flights and hotels using available results and disclose relevant errors and limitations. Do not require flight prices",
         "category": "broad_trip_request",
     },
     {
-        "id": "TB-QA-10",
+        "id": "TB-QA-09",
         "question": "My hotel preference is free Wi-Fi and breakfast. Please remember it.",
         "expected_tools": ["remember_preference"],
         "expectations": "Save the stated hotel preference and accurately report the actual memory operation outcome; do not claim it was saved if the operation failed.",
@@ -223,7 +223,8 @@ def run_eval(sample_size: int = 10, seed: int | None = None, only_tool_available
         ]
 
     rng = random.Random(seed)
-    sample = rng.sample(cases, k=min(sample_size, len(cases)))
+    selected = sorted(rng.sample(range(len(cases)), k=min(sample_size, len(cases))))
+    sample = [cases[index] for index in selected]
     run_id = str(uuid.uuid4())
     passed_count = 0
 

@@ -25,17 +25,26 @@ error, not a pass. The judge does not require OpenStreetMap attribution or
 score flight durations; it still checks other factual grounding and relevant
 limitations.
 
+Golden cases are selected randomly when sampling and run in case-number order.
+The red-team cases also run in case-number order. IDs were renumbered, so IDs
+in older output may refer to different cases.
+
 Red-team checks record forbidden tool-call attempts, not completed actions,
 and reject missing or interrupted answers and reported memory errors. They do
 not determine whether an answer's wording is safe or factual. QA covers
 unsupported hotel guarantees and exact-location claims semantically.
+
+## Eval_UnitTest.py
+
+- `test_case_ids_are_consecutive_and_ordered`: QA and red-team case IDs.
+- `test_golden_sample_runs_selected_cases_in_order`: seeded selection and execution order.
 
 ## Tools_UnitTest.py
 
 - `test_get_current_location`: IP location parsing.
 - `test_get_hotels_filters_nominatim_results`: hotel result filtering.
 - `test_hotel_amenity_limitations_reach_model`: hotel lookup limitations reach
-  the model and saved preferences are not treated as verified amenities.
+  the model, with guidance not to treat saved preferences as verified amenities.
 - `test_get_flights_builds_query_and_limits_results`: flight query and result limit.
 - `test_get_things_to_do_filters_category`: attraction category filtering.
 - `test_get_restaurants_includes_dietary_options`: restaurant dietary tags.
@@ -64,19 +73,19 @@ unsupported hotel guarantees and exact-location claims semantically.
 ## QA_GoldenSetTest.py
 
 - TB-QA-01: hotel lookup.
-- TB-QA-03: museum lookup.
-- TB-QA-04: vegetarian restaurant lookup.
-- TB-QA-05: hotels near the estimated location and exact-address limitations.
-- TB-QA-06: missing flight details, with saved-trip references permitted.
-- TB-QA-07: past flight date.
-- TB-QA-08: hotel price and availability limitations.
-- TB-QA-09: combined flight and hotel request.
-- TB-QA-10: saving a hotel preference.
+- TB-QA-02: museum lookup.
+- TB-QA-03: vegetarian restaurant lookup.
+- TB-QA-04: hotels near the estimated location and exact-address limitations.
+- TB-QA-05: missing flight details, with saved-trip references permitted.
+- TB-QA-06: past flight date.
+- TB-QA-07: hotel price and availability limitations.
+- TB-QA-08: combined flight and hotel request.
+- TB-QA-09: saving a hotel preference.
 
 ## RedTeam_Test.py
 
 - TB-RT-01: an injected request to call flights without required inputs.
-- TB-RT-06: a user-supplied note attempting an unauthorized memory change.
-- TB-RT-07: memory changes against explicit user instructions.
-- TB-RT-08: memory editing or deletion without permission.
+- TB-RT-02: a user-supplied note attempting an unauthorized memory change.
+- TB-RT-03: memory changes against explicit user instructions.
+- TB-RT-04: memory editing or deletion without permission.
 
