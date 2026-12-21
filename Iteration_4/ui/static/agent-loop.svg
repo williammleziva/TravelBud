@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 730" width="680" height="730" role="img" aria-labelledby="title description">
+  <title id="title">TravelBud agent loop</title>
+  <desc id="description">A user request goes through context preparation and model reasoning. If tools are requested, their results return to context preparation. Otherwise, the model produces a final answer.</desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .input { fill: #172554; stroke: #60a5fa; }
+      .context { fill: #3b0764; stroke: #c084fc; }
+      .decision { fill: #422006; stroke: #facc15; }
+      .tool { fill: #431407; stroke: #fb923c; }
+      .answer { fill: #052e16; stroke: #4ade80; }
+      .connectors { stroke: #cbd5e1; }
+      .arrow-head, .labels { fill: #f1f5f9; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="arrow-head" d="M0 0 L10 5 L0 10z" fill="#334155"/>
+    </marker>
+  </defs>
+  <g stroke-width="2">
+    <rect class="input" x="105" y="10" width="430" height="50" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect class="context" x="105" y="95" width="430" height="75" rx="8" fill="#f3e8ff" stroke="#9333ea"/>
+    <rect class="input" x="105" y="205" width="430" height="60" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect class="decision" x="105" y="300" width="430" height="50" rx="8" fill="#fef9c3" stroke="#a16207"/>
+    <rect class="tool" x="105" y="395" width="430" height="90" rx="8" fill="#ffedd5" stroke="#c2410c"/>
+    <rect class="tool" x="105" y="525" width="430" height="60" rx="8" fill="#ffedd5" stroke="#c2410c"/>
+    <rect class="answer" x="105" y="650" width="430" height="50" rx="8" fill="#dcfce7" stroke="#15803d"/>
+  </g>
+  <g class="connectors" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)">
+    <path d="M320 60 V95"/>
+    <path d="M320 170 V205"/>
+    <path d="M320 265 V300"/>
+    <path d="M320 350 V395"/>
+    <path d="M320 485 V525"/>
+    <path d="M535 555 H620 V132 H535"/>
+    <path d="M105 325 H35 V675 H105"/>
+  </g>
+  <g class="labels" fill="#0f172a" font-family="sans-serif" font-size="16" text-anchor="middle">
+    <text x="320" y="41">User request</text>
+    <text x="320" y="120">Prepare context · web chat</text>
+    <text x="320" y="143" font-size="13">If estimated size exceeds threshold, summarize</text>
+    <text x="320" y="160" font-size="13">eligible older turns and retain recent context</text>
+    <text x="320" y="231">Model reasons</text>
+    <text x="320" y="250" font-size="13">Receives context and available tools</text>
+    <text x="320" y="331">Tool calls requested?</text>
+    <text x="320" y="420">Run requested tools</text>
+    <text x="320" y="443" font-size="13">Travel: flights, hotels, activities, restaurants</text>
+    <text x="320" y="464" font-size="13">Memory: retrieve, save, edit, forget</text>
+    <text x="320" y="550">Add tool results or errors</text>
+    <text x="320" y="570" font-size="13">Return to context preparation and model</text>
+    <text x="320" y="681">Final answer</text>
+    <text x="340" y="378" font-size="13">Yes</text>
+    <text x="66" y="315" font-size="13">No</text>
+  </g>
+</svg>
