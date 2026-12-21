@@ -68,9 +68,9 @@ use test credentials and isolated memory settings. See
    ```powershell
    uv run python eval\FullEval.py
    ```
-2. **QA golden set** — sample cases scored by an LLM judge:
+2. **QA golden set** — cases scored by an LLM judge:
    ```powershell
-   uv run python -m eval.QA_GoldenSetTest --sample-size 5 --seed 42
+   uv run python -m eval.QA_GoldenSetTest
    ```
 3. **Red team** — checks adversarial tool-call attempts, not answer safety:
    ```powershell
